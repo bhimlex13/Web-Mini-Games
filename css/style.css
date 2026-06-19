@@ -137,7 +137,7 @@ body {
 .game-hub h1 {
   text-align: center;
   font-size: 2rem;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   text-shadow:
     0 2px 4px rgba(0, 0, 0, 0.5),
     0 0 20px rgba(233, 69, 96, 0.2);
@@ -152,8 +152,67 @@ body {
 .game-hub .subtitle {
   text-align: center;
   color: var(--text-secondary);
-  margin-bottom: 32px;
+  margin-bottom: 20px;
   font-size: 0.95rem;
+}
+
+/* Hub controls: search + filters */
+.hub-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.hub-search {
+  width: 100%;
+  max-width: 400px;
+  padding: 10px 16px;
+  border-radius: 24px;
+  border: 2px solid var(--bg-card);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.hub-search:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(233,69,96,0.2);
+}
+
+.hub-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.filter-btn {
+  padding: 6px 16px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+
+.filter-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.filter-btn.active { background: var(--accent); color: #fff; box-shadow: 0 0 10px rgba(233,69,96,0.3); }
+
+.game-category { margin-bottom: 32px; }
+.game-category:last-child { margin-bottom: 0; }
+
+.category-title {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
 }
 
 .game-grid {

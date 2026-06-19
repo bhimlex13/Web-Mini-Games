@@ -203,6 +203,93 @@ export class SoundManager {
     this._playSweep(300, 60, 0.3, 'sawtooth', 0.1);
   }
 
+  // ── Breakout ──
+  breakoutHit() { this._playTone(880, 0.08, 'square', 0.07); }
+  breakoutPaddle() { this._playTone(440, 0.06, 'sine', 0.06); }
+  breakoutWall() { this._playTone(330, 0.04, 'triangle', 0.05); }
+  breakoutLose() { this._playSweep(400, 100, 0.3, 'sawtooth', 0.1); }
+  breakoutWin() { this._playSweep(400, 1200, 0.5, 'sine', 0.1); }
+
+  // ── Flappy Bird ──
+  flapWing() { this._playSweep(300, 600, 0.08, 'sine', 0.06); }
+  flapScore() { this._playTone(880, 0.1, 'sine', 0.07); setTimeout(() => this._playTone(1100, 0.1, 'sine', 0.06), 80); }
+  flapDie() { this._playNoise(0.2, 0.1); this._playSweep(400, 60, 0.3, 'sawtooth', 0.1); }
+
+  // ── Space Shooter ──
+  shootLaser() { this._playSweep(800, 400, 0.06, 'square', 0.05); }
+  explosion() { this._playNoise(0.12, 0.1); this._playTone(120, 0.1, 'sawtooth', 0.08); }
+  powerUp() { this._playSweep(400, 1200, 0.2, 'sine', 0.07); }
+  playerHit() { this._playSweep(600, 100, 0.2, 'square', 0.08); }
+  shooterDie() { this._playNoise(0.3, 0.12); setTimeout(() => this._playSweep(300, 40, 0.4, 'sawtooth', 0.1), 100); }
+
+  // ── Whack-a-Mole ──
+  whackHit() { this._playTone(330, 0.06, 'square', 0.07); }
+  whackMiss() { this._playTone(200, 0.08, 'triangle', 0.05); }
+  whackGolden() { this._playSweep(500, 1200, 0.2, 'sine', 0.09); }
+  whackEnd() { this._playSweep(400, 80, 0.4, 'sawtooth', 0.08); }
+
+  // ── Tower Stack ──
+  stackPlace() { this._playTone(250, 0.06, 'triangle', 0.06); }
+  stackPerfect() { this._playSweep(400, 800, 0.15, 'sine', 0.08); }
+  stackSlice() { this._playNoise(0.06, 0.04); this._playSweep(600, 200, 0.08, 'square', 0.05); }
+  stackFall() { this._playSweep(300, 40, 0.5, 'sawtooth', 0.1); }
+
+  // ── 2048 ──
+  slideShift() { this._playTone(200, 0.04, 'sine', 0.04); }
+  tileMerge(level) { this._playTone(330 + level * 40, 0.1, 'sine', 0.07); }
+  tileSpawn() { this._playTone(500, 0.04, 'sine', 0.04); }
+
+  // ── Minesweeper ──
+  sweepReveal() { this._playTone(400, 0.04, 'sine', 0.04); }
+  sweepFlag() { this._playTone(600, 0.05, 'triangle', 0.05); }
+  sweepBoom() { this._playNoise(0.2, 0.12); this._playTone(60, 0.3, 'sawtooth', 0.1); }
+  sweepWin() { this._playSweep(400, 1000, 0.4, 'sine', 0.1); }
+
+  // ── Sudoku ──
+  sudokuPlace() { this._playTone(440, 0.05, 'sine', 0.05); }
+  sudokuError() { this._playTone(200, 0.12, 'square', 0.06); }
+  sudokuWin() { const ns = [523, 659, 784, 1047]; ns.forEach((f,i) => setTimeout(() => this._playTone(f,0.2,'sine',0.08), i*150)); }
+
+  // ── Simon Says ──
+  simonTone(n) { const f = [262, 330, 392, 523][n]; this._playTone(f, 0.3, 'sine', 0.1); }
+  simonError() { this._playSweep(400, 80, 0.3, 'sawtooth', 0.08); }
+  simonRound() { this._playTone(660, 0.15, 'sine', 0.08); setTimeout(() => this._playTone(880, 0.15, 'sine', 0.08), 100); }
+
+  // ── Connect Four ──
+  connectDrop() { this._playTone(220, 0.08, 'triangle', 0.07); }
+  connectWin() { [262, 330, 392, 523].forEach((f,i) => setTimeout(() => this._playTone(f,0.15,'sine',0.08), i*120)); }
+  connectDraw() { this._playChord([262, 311, 330], 0.3, 'sine', 0.06); }
+
+  // ── Typing Racer ──
+  typeKey() { this._playTone(500, 0.03, 'sine', 0.03); }
+  typeWord() { this._playSweep(400, 800, 0.12, 'sine', 0.07); }
+  typeMiss() { this._playTone(180, 0.15, 'square', 0.06); }
+  typeGameOver() { this._playSweep(300, 40, 0.5, 'sawtooth', 0.1); }
+
+  // ── Reaction Tap ──
+  reactionGo() { this._playTone(880, 0.08, 'sine', 0.08); }
+  reactionTap() { this._playTone(600, 0.04, 'triangle', 0.05); }
+  reactionEarly() { this._playSweep(400, 100, 0.2, 'square', 0.07); }
+  reactionResult() { [523, 659, 784].forEach((f,i) => setTimeout(() => this._playTone(f,0.15,'sine',0.07), i*100)); }
+
+  // ── Match-3 ──
+  matchSelect() { this._playTone(350, 0.04, 'sine', 0.04); }
+  matchSwap() { this._playSweep(400, 600, 0.08, 'sine', 0.06); }
+  matchClear() { this._playTone(660, 0.08, 'sine', 0.06); }
+  matchChain(lvl) { this._playSweep(500, 1000 + lvl * 200, 0.2, 'sine', 0.08); }
+  matchWin() { [523, 659, 784, 1047].forEach((f,i) => setTimeout(() => this._playTone(f,0.2,'sine',0.08), i*150)); }
+
+  // ── Aim Trainer ──
+  aimHit() { this._playSweep(500, 1000, 0.06, 'sine', 0.06); }
+  aimMiss() { this._playTone(200, 0.06, 'triangle', 0.04); }
+  aimEnd() { [440, 554, 659].forEach((f,i) => setTimeout(() => this._playTone(f,0.2,'sine',0.07), i*120)); }
+
+  // ── Quiz ──
+  quizCorrect() { this._playTone(660, 0.08, 'sine', 0.08); setTimeout(() => this._playTone(880, 0.12, 'sine', 0.08), 80); }
+  quizWrong() { this._playTone(200, 0.15, 'square', 0.06); }
+  quizTimer() { this._playTone(440, 0.05, 'square', 0.05); }
+  quizEnd() { [523, 659, 784, 1047, 1047].forEach((f,i) => setTimeout(() => this._playTone(f,0.25,'sine',0.09), i*120)); }
+
   // ── UI ──
   buttonClick() {
     this._playTone(600, 0.04, 'sine', 0.05);
@@ -264,6 +351,130 @@ export class SoundManager {
           [196, 0, beatLen], [220, beatLen, beatLen],
           [262, beatLen * 2, beatLen], [220, beatLen * 3, beatLen],
           [196, beatLen * 4, beatLen], [262, beatLen * 5, beatLen],
+        ];
+        break;
+      case 'breakout':
+        notes = [
+          [523, 0, beatLen], [659, beatLen * 1, beatLen],
+          [784, beatLen * 2, beatLen], [659, beatLen * 3, beatLen],
+          [523, beatLen * 4, beatLen], [784, beatLen * 5, beatLen],
+          [659, beatLen * 6, beatLen], [523, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'flappybird':
+        notes = [
+          [392, 0, beatLen * 1.5], [440, beatLen * 1.5, beatLen * 0.5],
+          [392, beatLen * 2, beatLen], [349, beatLen * 3, beatLen],
+          [330, beatLen * 4, beatLen * 1.5], [294, beatLen * 5.5, beatLen * 0.5],
+          [330, beatLen * 6, beatLen], [392, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'spaceshooter':
+        notes = [
+          [220, 0, beatLen * 0.5], [277, beatLen * 0.5, beatLen * 0.5],
+          [330, beatLen * 1, beatLen * 2], [277, beatLen * 3, beatLen * 0.5],
+          [330, beatLen * 3.5, beatLen * 0.5], [370, beatLen * 4, beatLen * 2],
+          [220, beatLen * 6, beatLen * 0.5], [277, beatLen * 6.5, beatLen * 0.5],
+          [330, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'whackamole':
+        notes = [
+          [392, 0, beatLen * 0.5], [440, beatLen * 0.5, beatLen * 0.5],
+          [523, beatLen * 1, beatLen], [440, beatLen * 2, beatLen * 0.5],
+          [392, beatLen * 2.5, beatLen * 0.5], [349, beatLen * 3, beatLen],
+          [392, beatLen * 4, beatLen * 0.5], [440, beatLen * 4.5, beatLen * 0.5],
+          [523, beatLen * 5, beatLen], [587, beatLen * 6, beatLen * 0.5],
+          [523, beatLen * 6.5, beatLen * 0.5], [440, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'towerstack':
+        notes = [
+          [196, 0, beatLen], [220, beatLen * 1, beatLen],
+          [262, beatLen * 2, beatLen], [220, beatLen * 3, beatLen],
+          [262, beatLen * 4, beatLen], [294, beatLen * 5, beatLen],
+          [330, beatLen * 6, beatLen], [294, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'game2048':
+        notes = [
+          [262, 0, beatLen * 2], [330, beatLen * 2, beatLen],
+          [294, beatLen * 3, beatLen], [262, beatLen * 4, beatLen * 2],
+          [330, beatLen * 6, beatLen], [349, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'minesweeper':
+        notes = [
+          [196, 0, beatLen * 2], [165, beatLen * 2, beatLen],
+          [146, beatLen * 3, beatLen], [165, beatLen * 4, beatLen * 2],
+          [196, beatLen * 6, beatLen], [165, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'sudoku':
+        notes = [
+          [262, 0, beatLen * 3], [294, beatLen * 3, beatLen],
+          [330, beatLen * 4, beatLen * 2], [294, beatLen * 6, beatLen],
+          [262, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'simonsays':
+        notes = [];
+        break;
+      case 'connectfour':
+        notes = [
+          [262, 0, beatLen * 1.5], [294, beatLen * 1.5, beatLen * 0.5],
+          [330, beatLen * 2, beatLen], [294, beatLen * 3, beatLen],
+          [262, beatLen * 4, beatLen * 1.5], [330, beatLen * 5.5, beatLen * 0.5],
+          [294, beatLen * 6, beatLen], [262, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'typingracer':
+        notes = [
+          [262, 0, beatLen * 0.5], [262, beatLen * 0.5, beatLen * 0.5],
+          [330, beatLen * 1, beatLen * 0.5], [330, beatLen * 1.5, beatLen * 0.5],
+          [392, beatLen * 2, beatLen * 0.5], [392, beatLen * 2.5, beatLen * 0.5],
+          [523, beatLen * 3, beatLen], [392, beatLen * 4, beatLen * 0.5],
+          [392, beatLen * 4.5, beatLen * 0.5], [330, beatLen * 5, beatLen * 0.5],
+          [330, beatLen * 5.5, beatLen * 0.5], [262, beatLen * 6, beatLen * 0.5],
+          [262, beatLen * 6.5, beatLen * 0.5], [330, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'reactiontap':
+        notes = [
+          [330, 0, beatLen * 0.5], [330, beatLen * 0.5, beatLen * 0.5],
+          [262, beatLen * 1, beatLen * 0.5], [262, beatLen * 1.5, beatLen * 0.5],
+          [220, beatLen * 2, beatLen], [262, beatLen * 3, beatLen],
+          [330, beatLen * 4, beatLen * 0.5], [330, beatLen * 4.5, beatLen * 0.5],
+          [392, beatLen * 5, beatLen * 0.5], [392, beatLen * 5.5, beatLen * 0.5],
+          [330, beatLen * 6, beatLen], [262, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'match3':
+        notes = [
+          [523, 0, beatLen * 0.5], [659, beatLen * 0.5, beatLen * 0.5],
+          [784, beatLen * 1, beatLen], [659, beatLen * 2, beatLen * 0.5],
+          [523, beatLen * 2.5, beatLen * 0.5], [659, beatLen * 3, beatLen],
+          [784, beatLen * 4, beatLen * 0.5], [1047, beatLen * 4.5, beatLen * 0.5],
+          [784, beatLen * 5, beatLen], [659, beatLen * 6, beatLen * 0.5],
+          [523, beatLen * 6.5, beatLen * 0.5], [659, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'aimtrainer':
+        notes = [
+          [440, 0, beatLen * 0.5], [554, beatLen * 0.5, beatLen * 0.5],
+          [659, beatLen * 1, beatLen], [554, beatLen * 2, beatLen],
+          [440, beatLen * 3, beatLen], [554, beatLen * 4, beatLen * 0.5],
+          [659, beatLen * 4.5, beatLen * 0.5], [880, beatLen * 5, beatLen],
+          [659, beatLen * 6, beatLen], [554, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'endlessquiz':
+        notes = [
+          [440, 0, beatLen], [554, beatLen, beatLen],
+          [659, beatLen * 2, beatLen], [554, beatLen * 3, beatLen],
+          [440, beatLen * 4, beatLen], [554, beatLen * 5, beatLen],
+          [659, beatLen * 6, beatLen * 0.5], [784, beatLen * 6.5, beatLen * 0.5],
+          [659, beatLen * 7, beatLen],
         ];
         break;
       default:

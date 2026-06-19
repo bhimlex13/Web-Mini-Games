@@ -8,48 +8,50 @@ import { createMemoryGame } from './games/memory.js';
 import { createPongGame } from './games/pong.js';
 import { createTicTacToeGame } from './games/tictactoe.js';
 import { createRunnerGame } from './games/runner.js';
+import { createBreakoutGame } from './games/breakout.js';
+import { createFlappyBirdGame } from './games/flappybird.js';
+import { createSpaceShooterGame } from './games/spaceshooter.js';
+import { createWhackAMoleGame } from './games/whackamole.js';
+import { createTowerStackGame } from './games/towerstack.js';
+import { createGame2048Game } from './games/game2048.js';
+import { createMinesweeperGame } from './games/minesweeper.js';
+import { createSudokuGame } from './games/sudoku.js';
+import { createSimonSaysGame } from './games/simonsays.js';
+import { createConnectFourGame } from './games/connectfour.js';
+import { createTypingRacerGame } from './games/typingracer.js';
+import { createReactionTapGame } from './games/reactiontap.js';
+import { createMatch3Game } from './games/match3.js';
+import { createAimTrainerGame } from './games/aimtrainer.js';
+import { createEndlessQuizGame } from './games/endlessquiz.js';
+
+const CATEGORIES = {
+  arcade: 'Arcade',
+  puzzle: 'Puzzle',
+  strategy: 'Strategy',
+  memory: 'Memory & Reflex',
+};
 
 const GAME_REGISTRY = [
-  {
-    id: 'snake',
-    title: 'Snake',
-    description: 'Eat food, grow longer, and avoid walls — the classic arcade challenge.',
-    color: '#2ecc71',
-    icon: '🐍',
-    create: createSnakeGame,
-  },
-  {
-    id: 'memory',
-    title: 'Memory Match',
-    description: 'Flip cards and find all the matching pairs in as few moves as possible.',
-    color: '#e74c3c',
-    icon: '🧠',
-    create: createMemoryGame,
-  },
-  {
-    id: 'pong',
-    title: 'Pong',
-    description: 'A retro paddle-vs-AI battle. First to 7 points wins!',
-    color: '#3498db',
-    icon: '🏓',
-    create: createPongGame,
-  },
-  {
-    id: 'tictactoe',
-    title: 'Tic-Tac-Toe',
-    description: 'Can you beat an unbeatable minimax AI on a 3×3 grid?',
-    color: '#f39c12',
-    icon: '❌',
-    create: createTicTacToeGame,
-  },
-  {
-    id: 'runner',
-    title: 'Endless Runner',
-    description: 'Jump over obstacles and run as far as you can. Speed increases over time!',
-    color: '#9b59b6',
-    icon: '🏃',
-    create: createRunnerGame,
-  },
+  { id: 'snake', title: 'Snake', description: 'Eat food, grow longer, avoid walls.', color: '#2ecc71', icon: '🐍', category: 'arcade', create: createSnakeGame },
+  { id: 'memory', title: 'Memory Match', description: 'Flip cards and match pairs.', color: '#e74c3c', icon: '🧠', category: 'memory', create: createMemoryGame },
+  { id: 'pong', title: 'Pong', description: 'Paddle vs AI, first to 7 wins!', color: '#3498db', icon: '🏓', category: 'arcade', create: createPongGame },
+  { id: 'tictactoe', title: 'Tic-Tac-Toe', description: 'Beat the unbeatable minimax AI.', color: '#f39c12', icon: '❌', category: 'strategy', create: createTicTacToeGame },
+  { id: 'runner', title: 'Endless Runner', description: 'Jump obstacles as speed increases.', color: '#9b59b6', icon: '🏃', category: 'arcade', create: createRunnerGame },
+  { id: 'breakout', title: 'Breakout', description: 'Bust all bricks with paddle and ball.', color: '#e67e22', icon: '🧱', category: 'arcade', create: createBreakoutGame },
+  { id: 'flappybird', title: 'Flappy Bird', description: 'Tap to fly through pipes.', color: '#2ecc71', icon: '🐤', category: 'arcade', create: createFlappyBirdGame },
+  { id: 'spaceshooter', title: 'Space Shooter', description: 'Blast enemy ships and survive.', color: '#3498db', icon: '🚀', category: 'arcade', create: createSpaceShooterGame },
+  { id: 'whackamole', title: 'Whack-a-Mole', description: 'Whack moles before time runs out!', color: '#8B4513', icon: '🔨', category: 'memory', create: createWhackAMoleGame },
+  { id: 'towerstack', title: 'Tower Stack', description: 'Stack blocks precisely to build high.', color: '#1abc9c', icon: '🏗️', category: 'arcade', create: createTowerStackGame },
+  { id: 'game2048', title: '2048', description: 'Merge tiles to reach 2048!', color: '#edc22e', icon: '🔢', category: 'puzzle', create: createGame2048Game },
+  { id: 'minesweeper', title: 'Minesweeper', description: 'Reveal safe cells, flag mines.', color: '#7f8c8d', icon: '💣', category: 'puzzle', create: createMinesweeperGame },
+  { id: 'sudoku', title: 'Sudoku', description: 'Fill the 9×9 grid with numbers.', color: '#9b59b6', icon: '🧩', category: 'puzzle', create: createSudokuGame },
+  { id: 'simonsays', title: 'Simon Says', description: 'Repeat the color sequence from memory.', color: '#2c3e50', icon: '🎵', category: 'memory', create: createSimonSaysGame },
+  { id: 'connectfour', title: 'Connect Four', description: 'Drop tokens, get 4 in a row vs AI.', color: '#2980b9', icon: '🟡', category: 'strategy', create: createConnectFourGame },
+  { id: 'typingracer', title: 'Typing Racer', description: 'Type falling words before they reach bottom.', color: '#e74c3c', icon: '⌨️', category: 'memory', create: createTypingRacerGame },
+  { id: 'reactiontap', title: 'Reaction Tap', description: 'Tap as fast as you can when green!', color: '#f1c40f', icon: '⚡', category: 'memory', create: createReactionTapGame },
+  { id: 'match3', title: 'Match-3 Gems', description: 'Swap gems to match 3 or more!', color: '#e91e63', icon: '💎', category: 'puzzle', create: createMatch3Game },
+  { id: 'aimtrainer', title: 'Aim Trainer', description: 'Click shrinking targets to score.', color: '#ff5722', icon: '🎯', category: 'arcade', create: createAimTrainerGame },
+  { id: 'endlessquiz', title: 'Endless Quiz', description: 'Answer trivia questions against the clock.', color: '#607d8b', icon: '❓', category: 'strategy', create: createEndlessQuizGame },
 ];
 
 class GameHub {
@@ -202,29 +204,46 @@ class GameHub {
 
     let html = '<div class="game-hub">';
     html += '<h1>🎮 Mini Game Portal</h1>';
-    html += '<p class="subtitle">Choose a game to play. High scores are saved locally.</p>';
-    html += '<div class="game-grid">';
+    html += '<p class="subtitle">20 mini-games — play, score, and compete!</p>';
 
-    for (const game of GAME_REGISTRY) {
-      const hs = highScores[game.id] || 0;
-      const hasScore = hs > 0;
-      html += `
-        <div class="game-card" data-game="${game.id}">
-          <div class="game-card-thumb" style="background:${game.color}; display:flex; align-items:center; justify-content:center; font-size:4rem;">
-            ${game.icon}
+    html += '<div class="hub-controls">';
+    html += '<input type="text" id="hub-search" class="hub-search" placeholder="Search games...">';
+    html += '<div class="hub-filters">';
+    const cats = [['all', 'All']];
+    for (const [k, v] of Object.entries(CATEGORIES)) cats.push([k, v]);
+    for (const [val, label] of cats) {
+      html += `<button class="filter-btn${val === 'all' ? ' active' : ''}" data-filter="${val}">${label}</button>`;
+    }
+    html += '</div></div>';
+
+    const catKeys = Object.keys(CATEGORIES);
+    for (const catKey of catKeys) {
+      const catGames = GAME_REGISTRY.filter(g => g.category === catKey);
+      html += `<div class="game-category" data-category="${catKey}">`;
+      html += `<h2 class="category-title">${CATEGORIES[catKey]}</h2>`;
+      html += '<div class="game-grid">';
+      for (const game of catGames) {
+        const hs = highScores[game.id] || 0;
+        const hasScore = hs > 0;
+        html += `
+          <div class="game-card" data-game="${game.id}" data-category="${catKey}">
+            <div class="game-card-thumb" style="background:${game.color}; display:flex; align-items:center; justify-content:center; font-size:4rem;">
+              ${game.icon}
+            </div>
+            <div class="game-card-body">
+              <h3>${game.title}</h3>
+              <p>${game.description}</p>
+              <span class="game-card-badge${hasScore ? '' : ' no-highlight'}">
+                ${hasScore ? `🏆 High Score: ${hs}` : 'No score yet'}
+              </span>
+            </div>
           </div>
-          <div class="game-card-body">
-            <h3>${game.title}</h3>
-            <p>${game.description}</p>
-            <span class="game-card-badge${hasScore ? '' : ' no-highlight'}">
-              ${hasScore ? `🏆 High Score: ${hs}` : 'No score yet'}
-            </span>
-          </div>
-        </div>
-      `;
+        `;
+      }
+      html += '</div></div>';
     }
 
-    html += '</div></div>';
+    html += '</div>';
     this.viewport.innerHTML = html;
 
     for (const card of this.viewport.querySelectorAll('.game-card')) {
@@ -247,6 +266,29 @@ class GameHub {
 
       card.addEventListener('mouseleave', () => {
         card.style.transform = 'perspective(800px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+      });
+    }
+
+    const searchInput = document.getElementById('hub-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        const q = searchInput.value.toLowerCase();
+        for (const card of this.viewport.querySelectorAll('.game-card')) {
+          const title = card.querySelector('h3').textContent.toLowerCase();
+          const desc = card.querySelector('p').textContent.toLowerCase();
+          card.style.display = (!q || title.includes(q) || desc.includes(q)) ? '' : 'none';
+        }
+      });
+    }
+
+    for (const btn of this.viewport.querySelectorAll('.filter-btn')) {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        for (const section of this.viewport.querySelectorAll('.game-category')) {
+          section.style.display = (filter === 'all' || section.dataset.category === filter) ? '' : 'none';
+        }
       });
     }
   }
