@@ -1,148 +1,491 @@
-# Web Mini-Games Portal — 3D Enhancement Implementation Plan
+# Web Mini-Games Portal — Expansion to 20 Games
 
-## Objective
-Transform all 5 games and the hub from flat 2D visuals into an immersive 3D experience with proper depth, textures, gradients, shadows, particles, and animations — using pure CSS3 3D transforms and Canvas API gradients/shadows. Zero dependencies.
-
----
-
-## Phase 1 — Fix Critical Bugs in Memory Game
-
-### 1.1 Memory Card Flip — Broken 3D Animation
-**Problem:** Cards use `rotateY(180deg)` with no `perspective`, `transform-style: preserve-3d`, or `backface-visibility: hidden`. Text appears reversed mid-flip and cards don't have a hidden back face.
-
-**Step-by-step fix:**
-1. Add `perspective: 1000px` to `.memory-grid` in `css/games.css`
-2. Rewrite `.memory-card` to use `transform-style: preserve-3d`, remove `transition: transform` (move to inner), add `position: relative`
-3. Add `.memory-card-inner` child element with `transition: transform 0.5s`, `transform-style: preserve-3d`, `width/height: 100%`
-4. Add `.memory-card-front` and `.memory-card-back` children to `.memory-card-inner`, both with `backface-visibility: hidden`, `position: absolute`, `inset: 0`, `border-radius: inherit`
-5. `.memory-card-back` — dark card pattern with CSS gradient cross-hatch texture, visible by default
-6. `.memory-card-front` — shows the emoji, `transform: rotateY(180deg)`, hidden by default
-7. `.memory-card.flipped .memory-card-inner` → `transform: rotateY(180deg)` triggers the flip
-8. Update `buildGrid()` in `memory.js` to create the card structure: `div.memory-card > div.memory-card-inner > (div.memory-card-back + div.memory-card-front)`
-9. Update `flipCard()` to set `textContent` on the front face only, and toggle the `flipped` class on the outer `.memory-card`
-
-### 1.2 Memory Scoring — Inverted High Score
-**Problem:** Score = number of moves. Fewer moves = better play. But `saveScore` compares with `>` so a worse player (more moves) gets the high score.
-
-**Step-by-step fix:**
-1. Change the score formula: `qualityScore = Math.max(0, Math.round(100 - ((moves - TOTAL_PAIRS) / TOTAL_PAIRS) * 100))` → 100 for perfect (8 moves), decays to 0 at 16+ moves
-2. Keep displaying `Moves: X` to the player for transparency
-3. Emit the quality score via `eventBus.emit('score:update', ...)` and `game:over`
-4. Update `getScore()` to return the quality score
+## Overview
+Expand the portal from 5 to **20 games** across four phases, each adding 3–5 games. Every game follows the existing `GameInterface` contract (`init`, `start`, `pause`, `resume`, `destroy`, `getScore`), integrates with the EventBus + SoundManager, and is fully responsive (mobile-friendly touch controls, adaptive layouts).
 
 ---
 
-## Phase 2 — Canvas Game 3D Enhancements
+## Architecture Decisions for Responsive Games
 
-### 2.1 Snake — 3D Pill Segments + Grid + Particles
-
-**Step-by-step:**
-1. **Gradient snake segments:** Replace solid `#2ecc71` fills with radial gradients (lighter center, darker edge) for a 3D pill effect. Each segment gets a subtle highlight.
-2. **Segment shadow:** Draw a semi-transparent dark circle offset below each segment for a drop shadow on the grid.
-3. **Grid background:** Replace flat `#111` with a subtle grid pattern — dark background with slightly lighter grid lines, adding a faint glow line at intersections.
-4. **3D Food:** Replace solid red circle with a radial gradient (bright red center to darker edge) + a white highlight dot for specular shine. Add a subtle pulse animation by varying the food's radius slightly each frame based on `Date.now()`.
-5. **Eat particles:** On food collision, spawn 8-12 small particles at food position that spread outward and fade (stored in a `particles[]` array, updated/drawn each tick for ~300ms).
-6. **Head highlight:** The snake's head segment gets an additional white crescent highlight to distinguish it.
-7. **Wall border:** Add a 2px glowing border around the entire grid (inset box-shadow via canvas drawing).
-
-### 2.2 Pong — 3D Court + Gradients + Glow Trails
-
-**Step-by-step:**
-1. **3D Paddles:** Draw paddles with a linear gradient (horizontal for the player, going from dark to lighter to dark) creating a cylindrical/bevel effect. Add a subtle inner highlight line.
-2. **3D Ball:** Draw the ball with a radial gradient (white center → gray edge). Add a motion trail — store last 6 ball positions and draw progressively more transparent circles behind the ball.
-3. **Glow on paddle hit:** When ball collides with a paddle, spawn 5-10 small particle sparks emanating from the impact point, lasting ~200ms.
-4. **Court lines:** Replace the dashed center line with a glowing dashed line using `ctx.shadowBlur` on the stroke. Add horizontal court line gradations (subtle light strips at top and bottom).
-5. **Score pop:** When a point is scored, briefly flash the score display with a scale animation (CSS class toggle).
-6. **Net/divider 3D effect:** Draw a subtle gradient shadow along the center line to create depth illusion.
-
-### 2.3 Endless Runner — Parallax + Shading + Particles
-
-**Step-by-step:**
-1. **Parallax background:** Draw 3 layers — far mountains (slowest, darkest silhouette), mid hills (medium speed, medium darkness), near ground details. Each layer scrolls at `speed * layerFactor` where far=0.2, mid=0.5, near=1.0.
-2. **Player 3D shading:** Replace flat green rectangle with a linear gradient (top lighter, bottom darker). Add a face detail — two small white squares for "eyes". Change eye position when jumping.
-3. **Player shadow:** Draw a semi-transparent dark ellipse on the ground directly below the player that scales smaller as the player jumps higher.
-4. **Obstacle gradients:** Draw obstacles with linear gradient (left edge lighter, right edge darker) + a top-edge highlight for 3D box effect.
-5. **Dust particles on landing:** When player lands (vy goes from negative to 0, y hits ground), spawn 4-6 small dust puffs at player's feet that rise and fade.
-6. **Speed lines:** When speed exceeds `BASE_SPEED * 1.3`, draw random horizontal lines in the upper portion of the canvas that streak from right to left (stored and aged like particles).
-7. **Ground texture:** Instead of a solid brown strip, draw a repeating pattern of small darker dots/lines on the ground to simulate dirt/gravel texture.
-8. **Sky gradient:** Background transitions from dark blue at the top to lighter blue/teal at the horizon, drawn as a vertical gradient.
+| Aspect | Policy |
+|--------|--------|
+| **Canvas scaling** | All canvases use a fixed internal coordinate system (e.g. 600×400) and scale to fit via CSS `max-width: 100%; height: auto` on the wrapper. Mouse/touch coordinates converted via `canvas.getBoundingClientRect()` ratio. |
+| **Touch controls** | Every game supports tap/click as primary action. Canvas games add on-screen virtual buttons when `window.innerWidth < 768px` or `'ontouchstart' in window`. |
+| **DOM games** | Grids use CSS `minmax()` and `clamp()` for sizing. Font sizes use `clamp(1rem, 4vw, 3rem)`. Touch targets ≥ 44×44 CSS pixels. |
+| **Orientation** | Games work in both portrait and landscape. On phones, canvas games show a "rotate device" prompt if aspect ratio is too narrow. |
+| **Score display** | In-game score uses the existing `game-score-display` class. Nav bar score mirror remains. |
+| **Sound** | Every game gets 3–5 procedural sound effects + a unique background music loop via the existing `SoundManager`. |
 
 ---
 
-## Phase 3 — DOM Game 3D Enhancements
+## Game Registry Entry Schema (extended)
 
-### 3.1 Tic-Tac-Toe — 3D Board + Animated Moves
+```js
+{
+  id: 'breakout',
+  title: 'Breakout',
+  description: '...',
+  color: '#e67e22',
+  icon: '🧱',
+  category: 'arcade',       // arcade | puzzle | strategy | memory | reflex
+  create: createBreakoutGame,
+}
+```
 
-**Step-by-step:**
-1. **3D Board:** Add `perspective: 600px` to `.tictactoe-grid` parent. Apply a subtle `rotateX(5deg)` to the grid for a slight 3D tilt, as if looking down at a table.
-2. **Board shadow:** Add a large `box-shadow` below the grid to create the illusion of floating above the background.
-3. **Cell depth:** Each `.tictactoe-cell` gets an inset shadow for a recessed tile effect. On hover, the cell "lifts" with `transform: translateY(-2px)` and a brighter shadow.
-4. **X/O placement animation:** When a cell is claimed, add a CSS `@keyframes` pop-in animation (`scale(0) → scale(1.2) → scale(1)` with 0.3s duration). Apply the `taken` class after a short delay so the animation plays.
-5. **Winning line glow:** `.win-cell` cells get a pulsing glow animation (`@keyframes winPulse` — box-shadow oscillates between green and bright green).
-6. **Draw result:** Add a subtle gray overlay on all cells for a draw.
-7. **Score tracker styling:** Style the score display as a 3D plaque with gradient background and shadow.
-
-### 3.2 Memory Match — Card Enhancements (extends Phase 1 fix)
-
-**Step-by-step:**
-1. **Card back texture:** `.memory-card-back` gets a CSS-generated pattern using repeating linear gradients (diamond/diagonal cross pattern) in two shades of the theme color, simulating a textured card back.
-2. **Card front depth:** `.memory-card-front` gets a subtle radial gradient background and an inset shadow for a recessed display area where the emoji sits.
-3. **Match celebration:** When cards match, apply a brief `@keyframes matchPop` animation (`scale(1) → scale(1.15) → scale(1)` with a green glow).
-4. **Win confetti:** On game win, spawn 30-40 DOM-based confetti particles (absolute-positioned colored squares) that animate falling/rotating across the viewport. Clean up after 3 seconds.
-5. **Hover lift:** Non-flipped, non-matched cards lift slightly on hover with `translateY(-3px)` and an enhanced shadow.
+Categories used for grouping on the hub: **Arcade** (Snake, Pong, Runner, Breakout, Flappy Bird, Space Shooter, Tower Stack, Aim Trainer), **Puzzle** (Memory, TicTacToe, 2048, Minesweeper, Sudoku, Match-3), **Strategy** (Connect Four), **Memory & Reflex** (Simon Says, Whack-a-Mole, Reaction Tap, Typing Racer, Endless Quiz).
 
 ---
 
-## Phase 4 — Hub 3D Enhancement
+## Phase 1 — Arcade Classics (Games 6–9)
 
-### 4.1 Hub Menu — 3D Cards + Animated Background
+### Game 6: Breakout 🧱
+**Type:** Canvas | **Controls:** Mouse/Touch (x-axis paddle) | **Category:** Arcade
 
-**Step-by-step:**
-1. **Particle/starfield background:** Add a `<canvas id="bg-canvas">` behind the viewport (positioned fixed, z-index behind content). Draw 80-100 slowly drifting stars/particles with varying opacity and speed. Update via `requestAnimationFrame`.
-2. **3D Card tilt:** `.game-card` gets `perspective: 800px`. On `mousemove`, calculate rotation based on mouse position relative to card center: `rotateX(±5deg)` and `rotateY(±5deg)`. Use `transition: transform 0.1s` for smooth following, reset on mouseleave.
-3. **Card shine:** Add a `.game-card::after` pseudo-element with a diagonal linear gradient (transparent → white 30% → transparent) that moves across the card on hover, simulating a gloss reflection.
-4. **Icon 3D effect:** The emoji icon in the thumbnail gets `text-shadow` with multiple layered offsets for a 3D extrusion effect. On card hover, the icon scales up slightly.
-5. **Title animation:** The hub title "Mini Game Portal" gets a subtle CSS `@keyframes` floating animation (gentle `translateY(-3px)` oscillation).
-6. **High-score badge glow:** When a game has a high score > 0, the badge gets a subtle pulsing gold glow animation.
+**Mechanics:**
+- 8 rows × 10 columns of bricks at top (80 bricks total)
+- Player paddle at bottom follows mouse/touch X
+- Ball bounces off bricks (destroying them), walls, and paddle
+- Bricks have 3 tiers of color/hardness: green (1 hit), yellow (1 hit), red (1 hit)
+- Score: 10/20/30 points per brick tier
+- Lives: 3. Ball reset on loss.
+
+**Responsive:**
+- Canvas 600×400 base, CSS scales to viewport width
+- On mobile: touch-drag moves paddle. Virtual left/right arrow buttons at bottom corners as fallback.
+
+**Sound:** `breakoutHit()` (brick), `breakoutPaddle()` (paddle hit), `breakoutWall()` (wall bounce), `breakoutLose()` (life lost), `breakoutWin()` (clear)
+
+**Music:** Uplifting 8-bit loop in C major
+
+**AI / Difficulty:** Bricks regenerate after clearing all 8 rows; ball speed increases by 5% each regeneration.
 
 ---
 
-## Phase 5 — Global Polish
+### Game 7: Flappy Bird 🐤
+**Type:** Canvas | **Controls:** Tap/Space/Click (flap) | **Category:** Arcade
 
-### 5.1 Shared Effects
-1. **Nav bar depth:** Add `box-shadow` layers to the nav for a floating 3D effect.
-2. **Game-over overlay:** Add `perspective` and slight `rotateX` to the overlay card for 3D pop. Add entrance animation (`@keyframes overlayIn` — scale+fade).
-3. **Button 3D press:** All buttons get a `translateY(1px)` and reduced shadow on `:active` for a 3D press effect.
-4. **Page transition:** Add a brief fade transition when navigating between hub and games (opacity 0→1 on viewport content).
+**Mechanics:**
+- Bird with gravity, tap to flap upward
+- Pipes scroll from right at constant speed
+- Gap between top and bottom pipes at random Y positions
+- Score: +1 per pipe set passed
+- Game over on pipe/wall collision
 
-### 5.2 Responsive Adjustments
-1. Ensure all 3D transforms degrade gracefully on mobile (reduce perspective values, disable parallax on small screens).
-2. Confetti particles limited to 15 on mobile.
-3. Canvas particle counts halved on viewport < 480px.
+**Responsive:**
+- Canvas 400×600 base (portrait orientation). Scales to fit.
+- On mobile: full-viewport tap zone. On desktop: Space or click.
+
+**Sound:** `flapWing()` (light sweep), `flapScore()` (chime), `flapDie()` (crash)
+
+**Music:** Cheerful bouncy loop
+
+---
+
+### Game 8: Space Shooter 🚀
+**Type:** Canvas | **Controls:** Arrow/WASD (move) + Space/Click (shoot) | **Category:** Arcade
+
+**Mechanics:**
+- Player ship at bottom, moves X/Y within bounds
+- Enemies spawn at top in waves (3 difficulty tiers)
+- Player auto-fires or fires on tap (mobile) / spacebar (desktop)
+- Enemies move down and shoot back at higher levels
+- Score: +10 per enemy destroyed
+- Lives: 3. Power-up drops (rapid fire, shield) every 500 points
+
+**Responsive:**
+- Canvas 480×700 base (portrait). On mobile: virtual joystick (drag to move ship), auto-fire.
+- On desktop: keyboard movement + space to shoot.
+
+**Sound:** `shootLaser()`, `explosion()`, `powerUp()`, `playerHit()`, `gameOver()`
+
+**Music:** Driving synthwave loop
+
+---
+
+### Game 9: Whack-a-Mole 🔨
+**Type:** DOM | **Controls:** Click/Tap (whack) | **Category:** Reflex
+
+**Mechanics:**
+- 3×3 grid of holes (9 holes). Moles pop up randomly.
+- Game duration: 30 seconds. Score: +10 per mole whacked, −5 for missing (clicking empty hole).
+- Moles stay visible for 0.8s–1.5s (decreases over time).
+- Golden mole appears rarely (+50 points).
+
+**Responsive:**
+- DOM grid sized with `clamp(60px, 15vw, 120px)` per cell. Touch targets large.
+- Works equally on mobile and desktop with tap/click.
+
+**Sound:** `whackHit()`, `whackMiss()`, `goldenMole()` (special chime), `whackEnd()` (buzzer)
+
+**Music:** Playful carnival loop
+
+---
+
+## Phase 2 — Puzzle & Logic (Games 10–14)
+
+### Game 10: Tower Stack 🏗️
+**Type:** Canvas | **Controls:** Tap/Click (drop block) | **Category:** Arcade
+
+**Mechanics:**
+- Block swings left-to-right above a stack
+- Player taps to drop the block
+- Overhang portion gets sliced off; remaining block stacks
+- Stack grows narrower with bad drops
+- Score: +1 per block placed. Bonus for perfect alignment.
+- Game over when a block misses entirely.
+
+**Responsive:**
+- Canvas 360×500 base. Full touch zone. Works identically mobile/desktop.
+
+**Sound:** `stackPlace()` (thud), `stackPerfect()` (chime), `stackSlice()` (swoosh), `stackFall()` (crash)
+
+**Music:** Tense-building rhythmic loop
+
+---
+
+### Game 11: 2048 🔢
+**Type:** DOM | **Controls:** Arrow keys / Swipe | **Category:** Puzzle
+
+**Mechanics:**
+- 4×4 grid. Tiles slide in chosen direction, merging equal values.
+- New tile (2 or 4) spawns each move.
+- Score: sum of all merged tile values (e.g., merging two 8s adds 16).
+- Win: reach tile 2048. Game over: no valid moves.
+- After reaching 2048, player can continue for higher score.
+
+**Responsive:**
+- Grid cells sized via CSS Grid with `clamp(60px, 18vw, 100px)`.
+- Swipe detection via touch events + arrow keys on desktop.
+- Tile colors: 2=#eee, 4=#ede0c8, 8=#f2b179, 16=#f59563, ... 2048=#edc22e.
+
+**Sound:** `slideShift()` (soft slide), `tileMerge()` (ascending chime for each power of 2), `tileSpawn()` (pop)
+
+**Music:** Calm ambient loop
+
+---
+
+### Game 12: Minesweeper 💣
+**Type:** DOM | **Controls:** Left-click (reveal), Right-click/Long-press (flag) | **Category:** Puzzle
+
+**Mechanics:**
+- 9×9 grid, 10 mines (beginner). Medium (16×16, 40 mines) selectable via difficulty button.
+- Click cell: reveal number (adjacent mine count). If mine → game over.
+- Flag cells to mark suspected mines.
+- Reveal all safe cells = win.
+- Score: based on time to complete (faster = higher).
+
+**Responsive:**
+- Grid cells `clamp(28px, 7vw, 40px)`. Long-press for flag on mobile.
+- Difficulty toggle button in-game header.
+
+**Sound:** `sweepReveal()` (soft click), `sweepFlag()` (toggle sound), `sweepExplode()` (boom), `sweepWin()` (fanfare)
+
+**Music:** Suspenseful low loop
+
+---
+
+### Game 13: Sudoku 🧩
+**Type:** DOM | **Controls:** Click cell + number pad | **Category:** Puzzle
+
+**Mechanics:**
+- Standard 9×9 Sudoku grid with 3×3 subgrids
+- Puzzle generator: start with solved grid (backtracking), then remove cells to reach difficulty level
+- Three difficulties: Easy (35 given), Medium (28 given), Hard (22 given)
+- Player clicks a cell, then taps a number button (1–9) or uses keyboard
+- Invalid entries flash red; game highlights conflicts
+- Score: based on time to complete + difficulty multiplier
+
+**Responsive:**
+- Grid cells `clamp(30px, 8vw, 50px)`. Number pad below grid on mobile.
+- Selected cell highlighted. Subgrid borders bold.
+
+**Sound:** `sudokuPlace()` (click), `sudokuError()` (buzz), `sudokuHint()` (reveal), `sudokuWin()` (ascending chord)
+
+**Music:** Focus-enhancing calm loop
+
+---
+
+### Game 14: Simon Says 🎵
+**Type:** DOM | **Controls:** Click/Tap colored panels | **Category:** Memory
+
+**Mechanics:**
+- 4 colored panels (red, blue, green, yellow) in a 2×2 layout
+- Game plays a sequence (starts with 1 step, adds 1 per round)
+- Player must repeat the sequence by clicking panels in order
+- Each panel has a unique tone (C, E, G, C2)
+- Wrong click or wrong order → game over
+- Score: number of rounds completed
+
+**Responsive:**
+- Panels sized to fill viewport with `clamp(100px, 45vw, 200px)`.
+- 2×2 grid on all devices. Touch-friendly large targets.
+
+**Sound:** `simonTone(n)` (panel-specific frequencies: 262, 330, 392, 523 Hz), `simonError()` (descending buzz), `simonRound()` (success chime)
+
+**Music:** None (game itself is audio-based)
+
+---
+
+## Phase 3 — Strategy & Skill (Games 15–17)
+
+### Game 15: Connect Four 🔴🟡
+**Type:** DOM | **Controls:** Click column / Tap column | **Category:** Strategy
+
+**Mechanics:**
+- Standard 7×6 grid (7 columns, 6 rows)
+- Player (red) vs AI (yellow), alternating turns
+- Click a column to drop a token to the lowest empty slot
+- Win: 4 in a row horizontally, vertically, or diagonally
+- Score: +100 per win, +50 per draw
+
+**AI:** Minimax with alpha-beta pruning, depth 6. First move randomized for variety.
+
+**Responsive:**
+- Board fills viewport width (max 500px). Columns are 1/7 width each.
+- Token drop animation: CSS translateY from top to slot position.
+- Arrows above columns indicate click target on mobile.
+
+**Sound:** `connectDrop()` (thud), `connectWin()` (ascending 4-note), `connectDraw()` (neutral chord)
+
+**Music:** Thoughtful strategic loop
+
+---
+
+### Game 16: Typing Racer ⌨️
+**Type:** Canvas + DOM input | **Controls:** Physical keyboard (desktop) / On-screen keyboard (mobile) | **Category:** Reflex
+
+**Mechanics:**
+- Words fall from top of screen at increasing speed
+- Player types the word and presses Enter/Space to destroy it
+- Word reaches bottom → lose a life (3 lives)
+- Score: +length of word × 10 per word typed correctly
+- Speed increases every 10 words cleared
+- Word list: common English words (200+ word dictionary)
+
+**Responsive:**
+- On mobile: show a compact on-screen keyboard overlay. Words are shorter (3–5 letters).
+- On desktop: full physical keyboard support.
+- Canvas adapts to viewport width.
+
+**Sound:** `typeKey()` (click), `typeWord()` (swoosh clear), `typeMiss()` (buzz), `typeGameOver()`
+
+**Music:** Fast-paced typing beat
+
+---
+
+### Game 17: Reaction Tap ⚡
+**Type:** DOM | **Controls:** Tap/Click | **Category:** Reflex
+
+**Mechanics:**
+- Screen shows "Wait..." in red. After random delay (1–5s), turns green with "TAP!"
+- Player must tap as fast as possible
+- Measures reaction time in milliseconds
+- 5 rounds. Average time = score (lower is better → inverted for high score)
+- Early tap (during red) = penalty round (+500ms)
+- Best round highlighted
+
+**Score formula:** `score = Math.round(10000 / avgReactionTime)` — faster reaction = higher score (300ms → 33, 200ms → 50, 150ms → 67)
+
+**Responsive:**
+- Full-screen tap zone. Works perfectly on all devices.
+- Large text: `clamp(1.5rem, 6vw, 3rem)`.
+
+**Sound:** `reactionGo()` (ding), `reactionTap()` (click), `reactionEarly()` (buzz), `reactionResult()` (summary chime)
+
+**Music:** Ticking countdown loop
+
+---
+
+## Phase 4 — Advanced (Games 18–20)
+
+### Game 18: Match-3 Gems 💎
+**Type:** DOM (CSS Grid) | **Controls:** Click two adjacent gems to swap | **Category:** Puzzle
+
+**Mechanics:**
+- 8×8 grid of colored gems (6 gem types: 🔴🟠🟡🟢🔵🟣)
+- Click gem 1, then click adjacent gem 2 to swap
+- If swap creates 3+ in a row/column → gems vanish, score +10 per gem
+- Gems fall down to fill gaps; new gems spawn at top
+- Chain reactions score bonus multipliers (×2, ×3, etc.)
+- Score target: reach 1000 points to win (or play endless)
+- No valid moves → board reshuffles
+
+**Responsive:**
+- Grid cells `clamp(32px, 10vw, 55px)`. Touch-friendly.
+- Swap animation: CSS transition on transform.
+
+**Sound:** `matchSelect()` (click), `matchSwap()` (swoosh), `matchClear()` (pop x N), `matchChain()` (ascending chain), `matchWin()` (fanfare)
+
+**Music:** Happy melodic loop
+
+---
+
+### Game 19: Aim Trainer 🎯
+**Type:** Canvas | **Controls:** Click/Tap targets | **Category:** Reflex
+
+**Mechanics:**
+- Targets (circles) appear randomly on screen, shrinking over 1.5s before disappearing
+- Player clicks/taps targets to score points
+- Score: +10–50 based on target size at click (smaller = more points)
+- 30-second timed round. Missed targets subtract nothing.
+- Accuracy percentage shown at end.
+- Progressive difficulty: targets spawn faster and shrink faster.
+
+**Responsive:**
+- Canvas fills viewport. Targets sized `clamp(30px, 8vw, 70px)`.
+- Works identically with mouse or touch.
+
+**Sound:** `aimHit()` (pop at varying pitch based on score), `aimMiss()` (soft thud), `aimEnd()` (summary)
+
+**Music:** Upbeat training loop
+
+---
+
+### Game 20: Endless Quiz ❓
+**Type:** DOM | **Controls:** Click answer buttons | **Category:** Reflex / Trivia
+
+**Mechanics:**
+- Question displayed at top, 4 answer buttons below
+- 10-second timer per question (decreases at higher difficulty)
+- Correct answer: +100 (+ time bonus). Wrong: −25
+- 15 questions per round
+- Question bank: 100+ general knowledge questions (stored as JSON array)
+- Categories: Science, Geography, History, Entertainment, Sports
+- Final score = total points. High score tracked.
+
+**Responsive:**
+- Answer buttons stack vertically on mobile, 2×2 grid on desktop.
+- Font sizes responsive. Buttons ≥ 44px tall.
+
+**Sound:** `quizCorrect()` (ding), `quizWrong()` (buzz), `quizTimer()` (tick in last 3s), `quizEnd()` (results fanfare)
+
+**Music:** Game-show style loop
+
+---
+
+## Responsive Design Implementation Per Game
+
+| Game | Mobile Control Strategy | Canvas/Grid Sizing |
+|------|------------------------|---------------------|
+| Breakout | Touch-drag paddle + virtual arrow buttons | 600×400 base, CSS `max-width: 100%` |
+| Flappy Bird | Full-viewport tap zone | 400×600 portrait canvas, CSS scaled |
+| Space Shooter | Virtual joystick (drag) + auto-fire | 480×700 portrait canvas |
+| Whack-a-Mole | 3×3 tap grid, large cells | `clamp(60px, 15vw, 120px)` cells |
+| Tower Stack | Full tap zone | 360×500 canvas |
+| 2048 | Swipe OR arrow keys | `clamp(60px, 18vw, 100px)` cells |
+| Minesweeper | Long-press = flag | `clamp(28px, 7vw, 40px)` cells |
+| Sudoku | Tap cell + number pad below | `clamp(30px, 8vw, 50px)` cells |
+| Simon Says | 2×2 large tap panels | `clamp(100px, 45vw, 200px)` panels |
+| Connect Four | Tap column (arrows above) | `clamp(35px, 12vw, 60px)` cells |
+| Typing Racer | On-screen keyboard overlay | Canvas, `max-width: 100%` |
+| Reaction Tap | Full-screen tap zone | N/A (text-based) |
+| Match-3 Gems | Tap gem 1 → tap gem 2 | `clamp(32px, 10vw, 55px)` cells |
+| Aim Trainer | Tap targets | Canvas fills viewport |
+| Endless Quiz | Stacked tap buttons | `clamp(44px, 10vh, 60px)` buttons |
+
+---
+
+## Shared Infrastructure Updates
+
+### Hub Menu Redesign (`showMenu()`)
+- Group games by category with section headers
+- Filter tabs: All | Arcade | Puzzle | Strategy | Memory & Reflex
+- Search bar to find games by name
+- 3D card grid with 4 columns on desktop, 1–2 on mobile
+
+### Nav Bar Updates (`NavBar`)
+- Add category label next to game title during gameplay
+- Mute button already exists
+
+### Sound Manager Updates (`SoundManager`)
+- Add 15 new game-specific sound effect methods
+- Add 15 new background music loops (procedural patterns)
+- Add category-level volume presets (arcade games louder, puzzle games softer)
+
+### Event Bus
+- New event: `hub:filter` — emitted when category filter changes
+- New event: `hub:search` — emitted when search query changes
+
+### Storage Manager
+- Already handles arbitrary game IDs via `saveScore(gameId, score)` — no changes needed
+- Defaults extended to include all 20 game IDs
 
 ---
 
 ## Implementation Order
-1. Phase 1: Fix Memory Game bugs (critical)
-2. Phase 2: Snake 3D (canvas gradient baseline)
-3. Phase 2: Pong 3D
-4. Phase 2: Runner 3D (most complex canvas work)
-5. Phase 3: TicTacToe 3D
-6. Phase 3: Memory 3D enhancements (after flip fix)
-7. Phase 4: Hub 3D
-8. Phase 5: Global polish
-9. Validation: `node --check` on all JS files
+
+### Phase 1 — Arcade Classics (Week 1)
+- [ ] Game 6: Breakout — mouse/touch paddle, bricks, lives, 3 tiers
+- [ ] Game 7: Flappy Bird — gravity, pipes, tap-to-flap
+- [ ] Game 8: Space Shooter — ship movement, enemy waves, power-ups
+- [ ] Game 9: Whack-a-Mole — 3×3 grid, 30s timer, golden mole
+
+### Phase 2 — Puzzle & Logic (Week 2)
+- [ ] Game 10: Tower Stack — swinging block, precision drops
+- [ ] Game 11: 2048 — swipe/arrow merge, tile colors, score
+- [ ] Game 12: Minesweeper — reveal, flag, difficulty levels
+- [ ] Game 13: Sudoku — generator, number pad, 3 difficulties
+- [ ] Game 14: Simon Says — 4-color sequence, audio tones
+
+### Phase 3 — Strategy & Skill (Week 3)
+- [ ] Game 15: Connect Four — minimax AI, drop animation
+- [ ] Game 16: Typing Racer — falling words, keyboard input
+- [ ] Game 17: Reaction Tap — delay-based reflex test, 5 rounds
+
+### Phase 4 — Advanced (Week 4)
+- [ ] Game 18: Match-3 Gems — swap, clear, chain reactions, gravity
+- [ ] Game 19: Aim Trainer — shrinking targets, 30s timed
+- [ ] Game 20: Endless Quiz — question bank, timer, 4 choices
+
+### Phase 5 — Hub & Polish (Week 4–5)
+- [ ] Category-based hub with filter tabs and search
+- [ ] Responsive QA pass on all 20 games
+- [ ] Sound mix balancing across games
+- [ ] Performance audit (RAF cleanup, memory leaks)
+- [ ] Final `node --check` validation on all JS files
 
 ---
 
-## Files Changed
-| File | Changes |
-|------|---------|
-| `css/games.css` | Perspective, 3D transforms, new animations, memory card rework, tictactoe 3D |
-| `css/style.css` | Hub card tilt, reflections, badge glow, title animation |
-| `js/games/memory.js` | New card structure, flip logic, scoring formula, confetti |
-| `js/games/snake.js` | Gradient drawing, particles, grid effect, food glow |
-| `js/games/pong.js` | Paddle/ball gradients, trail, particles, court 3D |
-| `js/games/runner.js` | Parallax layers, player shading, particles, speed lines, sky gradient |
-| `js/games/tictactoe.js` | Placement animation delay, score plaque styling |
-| `js/app.js` | Background canvas, card tilt listeners, transition effects |
+## File Structure (after expansion)
+
+```
+Web-Mini-Games/
+├── index.html
+├── README.md
+├── implementation_plan.md
+├── task.md
+├── css/
+│   ├── reset.css
+│   ├── style.css
+│   └── games.css
+├── js/
+│   ├── app.js              # GameHub (updated hub with categories + search)
+│   ├── eventBus.js
+│   ├── router.js
+│   ├── storage.js           # Extended defaults for 20 games
+│   ├── navBar.js
+│   ├── sound.js             # Extended with 15 new game sounds + music
+│   └── games/
+│       ├── snake.js         # 1
+│       ├── memory.js        # 2
+│       ├── pong.js          # 3
+│       ├── tictactoe.js     # 4
+│       ├── runner.js        # 5
+│       ├── breakout.js      # 6  ← NEW
+│       ├── flappybird.js    # 7  ← NEW
+│       ├── spaceshooter.js  # 8  ← NEW
+│       ├── whackamole.js    # 9  ← NEW
+│       ├── towerstack.js    # 10 ← NEW
+│       ├── game2048.js      # 11 ← NEW
+│       ├── minesweeper.js   # 12 ← NEW
+│       ├── sudoku.js        # 13 ← NEW
+│       ├── simonsays.js     # 14 ← NEW
+│       ├── connectfour.js   # 15 ← NEW
+│       ├── typingracer.js   # 16 ← NEW
+│       ├── reactiontap.js   # 17 ← NEW
+│       ├── match3.js        # 18 ← NEW
+│       ├── aimtrainer.js    # 19 ← NEW
+│       └── endlessquiz.js   # 20 ← NEW
+└── assets/
+    └── thumbnails/
+```
