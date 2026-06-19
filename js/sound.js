@@ -1,12 +1,19 @@
 let audioCtx = null;
+let ctxReady = false;
 
-function getCtx() {
+async function ensureCtx() {
   if (!audioCtx) {
     audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
   if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
+    await audioCtx.resume();
   }
+  ctxReady = audioCtx.state === 'running';
+  return audioCtx;
+}
+
+function getCtx() {
+  if (!audioCtx || !ctxReady) return null;
   return audioCtx;
 }
 
@@ -19,10 +26,20 @@ export class SoundManager {
     this._musicType = null;
   }
 
+  async initCtx() {
+    try {
+      await ensureCtx();
+      this.muted = false;
+    } catch (e) {
+      ctxReady = false;
+    }
+  }
+
   _playTone(freq, duration, type = 'square', volume = 0.12, detune = 0) {
     if (this.muted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
     try {
-      const ctx = getCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
@@ -39,8 +56,9 @@ export class SoundManager {
 
   _playSweep(startFreq, endFreq, duration, type = 'square', volume = 0.12) {
     if (this.muted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
     try {
-      const ctx = getCtx();
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = type;
@@ -57,8 +75,9 @@ export class SoundManager {
 
   _playNoise(duration, volume = 0.06) {
     if (this.muted) return;
+    const ctx = getCtx();
+    if (!ctx) return;
     try {
-      const ctx = getCtx();
       const bufferSize = ctx.sampleRate * duration;
       const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -194,8 +213,9 @@ export class SoundManager {
     if (this.muted || this._musicPlaying) return;
     try {
       const ctx = getCtx();
+      if (!ctx) return;
       this._musicGain = ctx.createGain();
-      this._musicGain.gain.value = 0.04;
+      this._musicGain.gain.value = 0.08;
       this._musicGain.connect(ctx.destination);
       this._musicPlaying = true;
       this._musicType = type;
@@ -206,6 +226,7 @@ export class SoundManager {
   _musicLoop(type) {
     if (!this._musicPlaying || !this._musicGain) return;
     const ctx = getCtx();
+    if (!ctx) return;
     const now = ctx.currentTime;
     const bpm = 100;
     const beatLen = 60 / bpm;
@@ -307,8 +328,7 @@ export class SoundManager {
 
   resumeCtx() {
     try {
-      const ctx = getCtx();
-      if (ctx.state === 'suspended') ctx.resume();
+      ensureCtx();
     } catch (e) { /* */ }
   }
 }

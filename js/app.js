@@ -75,6 +75,7 @@ class GameHub {
     this._initRouter();
     this._initEventListeners();
     this._initOverlayButtons();
+    this._initAudioOnInteraction();
   }
 
   _initStarfield() {
@@ -180,6 +181,15 @@ class GameHub {
       this._hideOverlay();
       this.router.navigateTo('#menu');
     });
+  }
+
+  _initAudioOnInteraction() {
+    const init = () => {
+      this.sound.initCtx();
+    };
+    document.addEventListener('click', init, { once: true });
+    document.addEventListener('touchstart', init, { once: true });
+    document.addEventListener('keydown', init, { once: true });
   }
 
   showMenu() {
