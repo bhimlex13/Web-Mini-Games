@@ -23,6 +23,8 @@ import { createReactionTapGame } from './games/reactiontap.js';
 import { createMatch3Game } from './games/match3.js';
 import { createAimTrainerGame } from './games/aimtrainer.js';
 import { createEndlessQuizGame } from './games/endlessquiz.js';
+import { createRefresherGame } from './games/refresher.js';
+import { createIcyTowerGame } from './games/icytower.js';
 
 const CATEGORIES = {
   arcade: 'Arcade',
@@ -52,6 +54,8 @@ const GAME_REGISTRY = [
   { id: 'match3', title: 'Match-3 Gems', description: 'Swap gems to match 3 or more!', color: '#e91e63', icon: '💎', category: 'puzzle', create: createMatch3Game },
   { id: 'aimtrainer', title: 'Aim Trainer', description: 'Click shrinking targets to score.', color: '#ff5722', icon: '🎯', category: 'arcade', create: createAimTrainerGame },
   { id: 'endlessquiz', title: 'Endless Quiz', description: 'Answer trivia questions against the clock.', color: '#607d8b', icon: '❓', category: 'strategy', create: createEndlessQuizGame },
+  { id: 'refresher', title: 'Refresher Phase 1', description: 'Type falling numbers — 5 levels, practice mode.', color: '#8b5cf6', icon: '📟', category: 'memory', create: createRefresherGame },
+  { id: 'icytower', title: 'Icy Tower', description: 'Jump up an endless ice tower with combos!', color: '#5ab8d4', icon: '🏔️', category: 'arcade', create: createIcyTowerGame },
 ];
 
 class GameHub {
@@ -204,7 +208,7 @@ class GameHub {
 
     let html = '<div class="game-hub">';
     html += '<h1>🎮 Mini Game Portal</h1>';
-    html += '<p class="subtitle">20 mini-games — play, score, and compete!</p>';
+    html += '<p class="subtitle">21 mini-games — play, score, and compete!</p>';
 
     html += '<div class="hub-controls">';
     html += '<input type="text" id="hub-search" class="hub-search" placeholder="Search games...">';

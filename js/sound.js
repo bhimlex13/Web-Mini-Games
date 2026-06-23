@@ -284,11 +284,52 @@ export class SoundManager {
   aimMiss() { this._playTone(200, 0.06, 'triangle', 0.04); }
   aimEnd() { [440, 554, 659].forEach((f,i) => setTimeout(() => this._playTone(f,0.2,'sine',0.07), i*120)); }
 
+  // ── Refresher ──
+  refresherKey() { this._playTone(600, 0.03, 'sine', 0.03); }
+  refresherCorrect() { this._playSweep(500, 1000, 0.12, 'sine', 0.07); }
+  refresherMiss() { this._playTone(180, 0.15, 'sine', 0.05); }
+  refresherHurt() { this._playSweep(400, 100, 0.2, 'sawtooth', 0.08); }
+  refresherLevelUp() { this._playSweep(300, 900, 0.25, 'sine', 0.09); setTimeout(() => this._playSweep(500, 1200, 0.25, 'sine', 0.08), 120); }
+  refresherGameOver() { this._playSweep(400, 50, 0.5, 'sawtooth', 0.1); }
+
   // ── Quiz ──
   quizCorrect() { this._playTone(660, 0.08, 'sine', 0.08); setTimeout(() => this._playTone(880, 0.12, 'sine', 0.08), 80); }
   quizWrong() { this._playTone(200, 0.15, 'square', 0.06); }
   quizTimer() { this._playTone(440, 0.05, 'square', 0.05); }
   quizEnd() { [523, 659, 784, 1047, 1047].forEach((f,i) => setTimeout(() => this._playTone(f,0.25,'sine',0.09), i*120)); }
+
+  // ── Icy Tower ──
+  icyJump() {
+    this._playSweep(400, 800, 0.1, 'sine', 0.07);
+    this._playSweep(300, 600, 0.08, 'triangle', 0.04);
+  }
+
+  icyLand() {
+    this._playNoise(0.04, 0.04);
+    this._playTone(180, 0.05, 'triangle', 0.06);
+  }
+
+  icyCombo(n) {
+    const base = 400 + n * 20;
+    this._playTone(base, 0.08, 'sine', 0.05);
+    if (n >= 5) {
+      setTimeout(() => this._playTone(base * 1.25, 0.08, 'sine', 0.04), 50);
+    }
+    if (n >= 10) {
+      setTimeout(() => this._playTone(base * 1.5, 0.1, 'sine', 0.04), 90);
+    }
+  }
+
+  icyMilestone(n) {
+    this._playSweep(600, 1200, 0.25, 'sine', 0.08);
+    setTimeout(() => this._playSweep(800, 1600, 0.3, 'sine', 0.08), 150);
+  }
+
+  icyDie() {
+    this._playSweep(500, 100, 0.5, 'sawtooth', 0.1);
+    this._playNoise(0.2, 0.08);
+    setTimeout(() => this._playTone(60, 0.3, 'triangle', 0.08), 300);
+  }
 
   // ── UI ──
   buttonClick() {
@@ -468,6 +509,16 @@ export class SoundManager {
           [659, beatLen * 6, beatLen], [554, beatLen * 7, beatLen],
         ];
         break;
+      case 'refresher':
+        notes = [
+          [262, 0, beatLen * 0.5], [330, beatLen * 0.5, beatLen * 0.5],
+          [392, beatLen * 1, beatLen], [262, beatLen * 2, beatLen * 0.5],
+          [330, beatLen * 2.5, beatLen * 0.5], [392, beatLen * 3, beatLen],
+          [440, beatLen * 4, beatLen * 0.5], [392, beatLen * 4.5, beatLen * 0.5],
+          [330, beatLen * 5, beatLen], [262, beatLen * 6, beatLen * 0.5],
+          [392, beatLen * 6.5, beatLen * 0.5], [330, beatLen * 7, beatLen],
+        ];
+        break;
       case 'endlessquiz':
         notes = [
           [440, 0, beatLen], [554, beatLen, beatLen],
@@ -475,6 +526,16 @@ export class SoundManager {
           [440, beatLen * 4, beatLen], [554, beatLen * 5, beatLen],
           [659, beatLen * 6, beatLen * 0.5], [784, beatLen * 6.5, beatLen * 0.5],
           [659, beatLen * 7, beatLen],
+        ];
+        break;
+      case 'icytower':
+        notes = [
+          [262, 0, beatLen * 0.5], [311, beatLen * 0.5, beatLen * 0.5],
+          [349, beatLen * 1, beatLen], [311, beatLen * 2, beatLen * 0.5],
+          [262, beatLen * 2.5, beatLen * 0.5], [311, beatLen * 3, beatLen],
+          [349, beatLen * 4, beatLen * 0.5], [392, beatLen * 4.5, beatLen * 0.5],
+          [349, beatLen * 5, beatLen], [311, beatLen * 6, beatLen * 0.5],
+          [262, beatLen * 6.5, beatLen * 0.5], [349, beatLen * 7, beatLen],
         ];
         break;
       default:
