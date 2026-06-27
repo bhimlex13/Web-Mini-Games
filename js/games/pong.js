@@ -5,6 +5,8 @@ const WIN_SCORE = 7;
 const TRAIL_LENGTH = 8;
 const SPARK_LIFE = 250;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createPongGame() {
   let container, eventBus, sound, canvas, ctx;
   let player, ai, ball;
@@ -34,8 +36,8 @@ export function createPongGame() {
     canvasWrapper.className = 'game-canvas-wrapper';
 
     canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    // width removed for setupCanvas
+    // height removed for setupCanvas
     canvasWrapper.appendChild(canvas);
     wrapper.appendChild(canvasWrapper);
 
@@ -44,7 +46,7 @@ export function createPongGame() {
     wrapper.appendChild(hint);
 
     container.appendChild(wrapper);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, W, H);
   }
 
   function start() {

@@ -1,6 +1,8 @@
 const W = 480, H = 700;
 const SHIP_W = 40, SHIP_H = 40;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createSpaceShooterGame() {
   let container, eventBus, sound, canvas, ctx;
   let ship, bullets, enemies, powerups, score, lives, isRunning, wave;
@@ -13,11 +15,11 @@ export function createSpaceShooterGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'shooter-score'; sd.textContent = '❤️❤️❤️ Score: 0';
     wrap.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper';
-    canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; cw.appendChild(canvas);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas);
     wrap.appendChild(cw);
     const hint = document.createElement('p'); hint.textContent = 'Arrow keys to move, Space to shoot. Tap/drag on mobile.';
     wrap.appendChild(hint);
-    container.appendChild(wrap); ctx = canvas.getContext('2d');
+    container.appendChild(wrap); ctx = setupCanvas(canvas, W, H);
   }
 
   function start() {

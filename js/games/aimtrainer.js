@@ -1,5 +1,7 @@
 const ROUND_TIME = 30;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createAimTrainerGame() {
   let container, eventBus, sound, canvas, ctx;
   let targets, score, hits, timeLeft, isRunning;
@@ -11,9 +13,9 @@ export function createAimTrainerGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'aim-score'; sd.textContent = 'Score: 0 | Time: 30s';
     wrap.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper';
-    canvas = document.createElement('canvas'); canvas.width = 500; canvas.height = 400; cw.appendChild(canvas);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas);
     wrap.appendChild(cw);
-    container.appendChild(wrap); ctx = canvas.getContext('2d');
+    container.appendChild(wrap); ctx = setupCanvas(canvas, 500, 400);
     canvas.addEventListener('click', onClick);
     canvas.addEventListener('touchstart', e => { e.preventDefault(); const r = canvas.getBoundingClientRect(); onClickClient(e.touches[0].clientX - r.left, e.touches[0].clientY - r.top); }, { passive: false });
   }

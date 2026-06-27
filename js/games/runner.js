@@ -9,6 +9,8 @@ const JUMP_VEL = -520;
 const BASE_SPEED = 250;
 const DUST_LIFE = 400;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createRunnerGame() {
   let container, eventBus, sound, canvas, ctx;
   let player, obstacles, score, speed, isRunning, isGameOver;
@@ -41,8 +43,8 @@ export function createRunnerGame() {
     canvasWrapper.className = 'game-canvas-wrapper';
 
     canvas = document.createElement('canvas');
-    canvas.width = CANVAS_W;
-    canvas.height = CANVAS_H;
+    // width removed for setupCanvas
+    // height removed for setupCanvas
     canvasWrapper.appendChild(canvas);
     wrapper.appendChild(canvasWrapper);
 
@@ -51,7 +53,7 @@ export function createRunnerGame() {
     wrapper.appendChild(hint);
 
     container.appendChild(wrapper);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, CANVAS_W, CANVAS_H);
   }
 
   function generateTerrain() {

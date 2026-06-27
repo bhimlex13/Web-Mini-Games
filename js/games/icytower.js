@@ -16,6 +16,8 @@ const PLAYER_H = 44;
 const ROTATION_BASE = 8;
 const ROTATION_PER_COMBO = 2.5;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createIcyTowerGame() {
   let container, eventBus, sound, canvas, ctx;
   let player, platforms, cameraY, score, combo, maxCombo, highScore;
@@ -62,8 +64,8 @@ export function createIcyTowerGame() {
     canvasWrapper.className = 'game-canvas-wrapper icytower-canvas-wrap';
 
     canvas = document.createElement('canvas');
-    canvas.width = CANVAS_W;
-    canvas.height = CANVAS_H;
+    // width removed for setupCanvas
+    // height removed for setupCanvas
     canvasWrapper.appendChild(canvas);
     wrapper.appendChild(canvasWrapper);
 
@@ -73,7 +75,7 @@ export function createIcyTowerGame() {
     wrapper.appendChild(hint);
 
     container.appendChild(wrapper);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, CANVAS_W, CANVAS_H);
   }
 
   function generateBackground() {
@@ -436,7 +438,7 @@ export function createIcyTowerGame() {
     }
 
     p.squash *= Math.pow(0.88, dt * 60);
-    }
+
 
     if (combo >= 3 && p.onGround) {
       const now = performance.now() * 0.001;

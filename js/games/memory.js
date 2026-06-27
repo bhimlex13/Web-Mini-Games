@@ -51,6 +51,16 @@ export function createMemoryGame() {
       handleCardClick(idx);
     };
     gridEl.addEventListener('click', clickHandler);
+    
+    gridEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const card = e.target.closest('.memory-card');
+        if (card && isRunning) {
+          handleCardClick(parseInt(card.dataset.index, 10));
+        }
+      }
+    });
   }
 
   function buildGrid() {
@@ -66,6 +76,9 @@ export function createMemoryGame() {
       const card = document.createElement('div');
       card.className = 'memory-card';
       card.dataset.index = i;
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', `Card ${i + 1}`);
 
       const inner = document.createElement('div');
       inner.className = 'memory-card-inner';
@@ -105,8 +118,10 @@ export function createMemoryGame() {
     if (!card) return;
     if (show) {
       card.classList.add('flipped');
+      card.setAttribute('aria-label', `Card ${idx + 1}, shows ${cards[idx]}`);
     } else {
       card.classList.remove('flipped');
+      card.setAttribute('aria-label', `Card ${idx + 1}`);
     }
   }
 

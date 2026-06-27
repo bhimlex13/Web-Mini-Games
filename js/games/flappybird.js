@@ -1,6 +1,8 @@
 const CANVAS_W = 400, CANVAS_H = 600;
 const GRAVITY = 980, FLAP_VEL = -350, PIPE_W = 60, PIPE_GAP = 160, PIPE_SPEED = 150, PIPE_SPAWN = 2000;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createFlappyBirdGame() {
   let container, eventBus, sound, canvas, ctx;
   let bird, pipes, score, isRunning, isGameOver;
@@ -13,9 +15,9 @@ export function createFlappyBirdGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'flappy-score'; sd.textContent = 'Score: 0';
     wrap.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper';
-    canvas = document.createElement('canvas'); canvas.width = CANVAS_W; canvas.height = CANVAS_H; cw.appendChild(canvas);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas);
     wrap.appendChild(cw);
-    container.appendChild(wrap); ctx = canvas.getContext('2d');
+    container.appendChild(wrap); ctx = setupCanvas(canvas, CANVAS_W, CANVAS_H);
   }
 
   function start() {
@@ -41,7 +43,9 @@ export function createFlappyBirdGame() {
 
   function loop(time) {
     if (!isRunning) return;
-    const dt = Math.min((time - lastTime) / 1000, 0.033); lastTime = time;
+    const dt = Math.min((time - lastTime) / 1000, 0.033); 
+    if (isNaN(dt) || isNaN(bird.y)) { console.error("NAN DETECTED!", time, lastTime, bird); }
+    lastTime = time;
     update(dt); draw(); rafId = requestAnimationFrame(loop);
   }
 
@@ -49,14 +53,14 @@ export function createFlappyBirdGame() {
     if (isGameOver) return;
     bird.vy += GRAVITY * dt; bird.y += bird.vy * dt;
     bird.rot = Math.min(Math.max(bird.vy * 0.08, -0.5), Math.PI / 2);
-    if (bird.y + bird.h > CANVAS_H - 20 || bird.y < 0) { die(); return; }
+    if (bird.y + bird.h > CANVAS_H - 20 || bird.y < 0) { console.error("DIE: OUT OF BOUNDS", bird.y); die(); return; }
 
     for (let i = pipes.length - 1; i >= 0; i--) {
       const p = pipes[i]; p.x -= PIPE_SPEED * dt;
       if (p.x + PIPE_W < 0) { pipes.splice(i, 1); continue; }
       if (!p.scored && p.x + PIPE_W < bird.x) { p.scored = true; score++; updateDisplay(); sound.flapScore(); eventBus.emit('score:update', { gameId: 'flappybird', score }); }
       if (bird.x + 4 < p.x + PIPE_W && bird.x + bird.w - 4 > p.x) {
-        if (bird.y + 4 < p.gapY || bird.y + bird.h - 4 > p.gapY + PIPE_GAP) { die(); return; }
+        if (bird.y + 4 < p.gapY || bird.y + bird.h - 4 > p.gapY + PIPE_GAP) { console.error("DIE: PIPE HIT"); die(); return; }
       }
     }
   }

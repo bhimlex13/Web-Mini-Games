@@ -1,5 +1,7 @@
 const WORDS = ['the','cat','dog','run','big','red','sun','hat','cup','pen','book','tree','fish','bird','star','moon','rain','door','bell','ball','fast','cold','warm','soft','hard','long','short','blue','gold','dark','happy','sweet','dream','light','magic','ocean','queen','river','stone','tiger','apple','happy','dance','flame','grace','heart','ivory','joker','knife','lemon','music','noble','opera','piano','quartz','raven','sugar','tulip','ultra','vivid','wheat','xenon','yacht','zebra'];
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createTypingRacerGame() {
   let container, eventBus, sound, canvas, ctx;
   let words, score, lives, speed, isRunning, isGameOver;
@@ -12,9 +14,9 @@ export function createTypingRacerGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'type-score'; sd.textContent = '❤️❤️❤️ Score: 0';
     wrapper.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper';
-    canvas = document.createElement('canvas'); canvas.width = 500; canvas.height = 300; cw.appendChild(canvas);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas);
     wrapper.appendChild(cw);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, 500, 300);
     wordInput = document.createElement('input'); wordInput.className = 'type-input'; wordInput.type = 'text'; wordInput.placeholder = 'Type word here...';
     wordInput.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); checkWord(); } });
     wrapper.appendChild(wordInput);

@@ -82,6 +82,19 @@ class GameHub {
     this._initEventListeners();
     this._initOverlayButtons();
     this._initAudioOnInteraction();
+    this._registerServiceWorker();
+  }
+
+  _registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').then(registration => {
+          console.log('SW registered: ', registration);
+        }).catch(registrationError => {
+          console.log('SW registration failed: ', registrationError);
+        });
+      });
+    }
   }
 
   _initStarfield() {
@@ -230,7 +243,7 @@ class GameHub {
         const hs = highScores[game.id] || 0;
         const hasScore = hs > 0;
         html += `
-          <div class="game-card" data-game="${game.id}" data-category="${catKey}">
+          <div class="game-card" data-game="${game.id}" data-category="${catKey}" tabindex="0" role="button" aria-label="Play ${game.title}">
             <div class="game-card-thumb" style="background:${game.color}; display:flex; align-items:center; justify-content:center; font-size:4rem;">
               ${game.icon}
             </div>
@@ -255,6 +268,14 @@ class GameHub {
         const gameId = card.dataset.game;
         this.sound.buttonClick();
         this.router.navigateTo(`#${gameId}`);
+      });
+      card.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          const gameId = card.dataset.game;
+          this.sound.buttonClick();
+          this.router.navigateTo(`#${gameId}`);
+        }
       });
 
       card.addEventListener('mousemove', (e) => {

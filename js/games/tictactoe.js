@@ -58,6 +58,16 @@ export function createTicTacToeGame() {
       handleHumanMove(idx);
     };
     gridEl.addEventListener('click', clickHandler);
+    
+    gridEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        const cell = e.target.closest('.tictactoe-cell');
+        if (cell && isRunning && !gameOver) {
+          handleHumanMove(parseInt(cell.dataset.index, 10));
+        }
+      }
+    });
   }
 
   function buildGrid() {
@@ -66,6 +76,9 @@ export function createTicTacToeGame() {
       const div = document.createElement('div');
       div.className = 'tictactoe-cell';
       div.dataset.index = i;
+      div.setAttribute('tabindex', '0');
+      div.setAttribute('role', 'button');
+      div.setAttribute('aria-label', `Cell ${i + 1}, empty`);
       gridEl.appendChild(div);
     }
   }
@@ -76,6 +89,7 @@ export function createTicTacToeGame() {
     cell.textContent = value || '';
     if (value) {
       cell.classList.add('taken');
+      cell.setAttribute('aria-label', `Cell ${idx + 1}, taken by ${value}`);
       cell.style.color = value === 'X' ? '#e94560' : '#f39c12';
       cell.style.textShadow = value === 'X'
         ? '0 0 10px rgba(233,69,96,0.5), 0 2px 4px rgba(0,0,0,0.5)'
@@ -86,6 +100,7 @@ export function createTicTacToeGame() {
       });
     } else {
       cell.classList.remove('taken');
+      cell.setAttribute('aria-label', `Cell ${idx + 1}, empty`);
       cell.style.color = '';
       cell.style.textShadow = '';
     }

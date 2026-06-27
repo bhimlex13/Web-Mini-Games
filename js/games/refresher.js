@@ -26,6 +26,8 @@ function generateNumber(level) {
   return String(Math.floor(Math.random() * (max - min + 1) + min));
 }
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createRefresherGame() {
   let container, eventBus, sound, wrapper, canvas, ctx;
   let statusEl, inputEl, setupEl, startBtn, modeBtns, levelBtns, speedSlider, speedVal;
@@ -110,10 +112,10 @@ export function createRefresherGame() {
     const cw = document.createElement('div');
     cw.className = 'refresher-canvas-wrap hidden';
     canvas = document.createElement('canvas');
-    canvas.width = CANVAS_W; canvas.height = CANVAS_H;
+    // width removed for setupCanvas // height removed for setupCanvas
     cw.appendChild(canvas);
     theme.appendChild(cw);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, CANVAS_W, CANVAS_H);
 
     const inputWrap = document.createElement('div');
     inputWrap.className = 'refresher-input-wrap hidden';

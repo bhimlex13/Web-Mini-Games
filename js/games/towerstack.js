@@ -1,3 +1,5 @@
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createTowerStackGame() {
   let container, eventBus, sound, canvas, ctx;
   let stack, block, score, isRunning;
@@ -10,9 +12,9 @@ export function createTowerStackGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'tower-score'; sd.textContent = 'Score: 0';
     wrap.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper tower-stack';
-    canvas = document.createElement('canvas'); canvas.width = 360; canvas.height = 500; cw.appendChild(canvas);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas);
     wrap.appendChild(cw);
-    container.appendChild(wrap); ctx = canvas.getContext('2d');
+    container.appendChild(wrap); ctx = setupCanvas(canvas, 360, 500);
   }
 
   function start() {

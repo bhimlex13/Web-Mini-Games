@@ -5,6 +5,8 @@ const ROWS = 8, COLS = 10;
 const BRICK_W = 52, BRICK_H = 16, BRICK_GAP = 4;
 const BRICK_TOP = 36;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createBreakoutGame() {
   let container, eventBus, sound, canvas, ctx;
   let paddle, ball, bricks, score, lives, isRunning;
@@ -19,10 +21,10 @@ export function createBreakoutGame() {
     const sd = document.createElement('div'); sd.className = 'game-score-display'; sd.id = 'breakout-score'; sd.textContent = '❤️❤️❤️ Score: 0';
     wrap.appendChild(sd);
     const cw = document.createElement('div'); cw.className = 'game-canvas-wrapper';
-    canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H; cw.appendChild(canvas); wrap.appendChild(cw);
+    canvas = document.createElement('canvas'); cw.appendChild(canvas); wrap.appendChild(cw);
     const hint = document.createElement('p'); hint.textContent = 'Move mouse/touch to control paddle';
     wrap.appendChild(hint);
-    container.appendChild(wrap); ctx = canvas.getContext('2d');
+    container.appendChild(wrap); ctx = setupCanvas(canvas, W, H);
   }
 
   function start() {

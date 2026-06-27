@@ -3,6 +3,8 @@ const CELL_SIZE = 20;
 const CANVAS_SIZE = GRID_SIZE * CELL_SIZE;
 const PARTICLE_LIFE = 300;
 
+import { setupCanvas } from '../setupCanvas.js';
+
 export function createSnakeGame() {
   let container, eventBus, sound, canvas, ctx;
   let snake, food, direction, nextDirection, score, isRunning;
@@ -31,8 +33,6 @@ export function createSnakeGame() {
     canvasWrapper.style.border = '2px solid rgba(46,204,113,0.3)';
 
     canvas = document.createElement('canvas');
-    canvas.width = CANVAS_SIZE;
-    canvas.height = CANVAS_SIZE;
     canvasWrapper.appendChild(canvas);
     wrapper.appendChild(canvasWrapper);
 
@@ -41,7 +41,7 @@ export function createSnakeGame() {
     wrapper.appendChild(hint);
 
     container.appendChild(wrapper);
-    ctx = canvas.getContext('2d');
+    ctx = setupCanvas(canvas, CANVAS_SIZE, CANVAS_SIZE);
 
     keyHandler = (e) => {
       const key = e.key;
