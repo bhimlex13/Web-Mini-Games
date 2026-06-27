@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Mini Game Portal</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/games.css">
+</head>
+<body>
+  <nav id="top-nav">
+    <div id="nav-logo">
+      <a href="#menu">🎮 Mini Game Portal</a>
+    </div>
+    <div id="nav-game-info">
+      <span id="nav-game-title"></span>
+      <span id="nav-score" class="hidden">Score: <span id="nav-score-value">0</span></span>
+    </div>
+    <div id="nav-actions" style="display:flex; align-items:center; gap:8px;">
+      <button id="nav-mute-btn" class="hidden">🔊</button>
+      <button id="nav-back-btn" class="hidden">← Back to Menu</button>
+    </div>
+  </nav>
+
+  <main id="game-viewport"></main>
+
+  <div id="game-over-overlay" class="hidden">
+    <div id="game-over-card">
+      <h2 id="game-over-title">Game Over</h2>
+      <p id="game-over-result"></p>
+      <p id="game-over-score"></p>
+      <p id="game-over-high-score"></p>
+      <div id="game-over-buttons">
+        <button id="game-over-play-again">Play Again</button>
+        <button id="game-over-menu">Back to Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
